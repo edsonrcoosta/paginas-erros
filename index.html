@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hub de Páginas de Erro HTTP</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .hub-container {
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hub-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .hub-title {
+            font-size: 3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6, #06b6d4, #8b5cf6);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+        
+        .hub-subtitle {
+            color: #d1d5db;
+            font-size: 1.25rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .error-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .error-card-link {
+            text-decoration: none;
+            display: block;
+        }
+        
+        .error-preview-card {
+            background: rgba(31, 41, 55, 0.8);
+            backdrop-filter: blur(20px);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .error-preview-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(59, 130, 246, 0.6);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .error-preview-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--card-color-1), var(--card-color-2));
+        }
+        
+        .error-code {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--card-color-1), var(--card-color-2));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .error-name {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f9fafb;
+            margin-bottom: 1rem;
+        }
+        
+        .error-description {
+            color: #d1d5db;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 1.5rem;
+        }
+        
+        .error-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(30, 58, 138, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            border: 2px solid;
+            border-color: var(--card-color-1);
+        }
+        
+        .error-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: #9ca3af;
+            border-top: 1px solid rgba(75, 85, 99, 0.5);
+            padding-top: 1rem;
+        }
+        
+        .stat {
+            display: flex;
+            align-items: center;
+        }
+        
+        .stat i {
+            margin-right: 0.25rem;
+            color: var(--card-color-1);
+        }
+        
+        .view-button {
+            display: inline-flex;
+            align-items: center;
+            color: var(--card-color-1);
+            font-weight: 500;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+        }
+        
+        .view-button i {
+            margin-left: 0.25rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .error-preview-card:hover .view-button i {
+            transform: translateX(3px);
+        }
+        
+        .feature-section {
+            max-width: 1200px;
+            margin: 4rem auto 2rem;
+            background: rgba(31, 41, 55, 0.6);
+            backdrop-filter: blur(20px);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            border: 2px solid rgba(59, 130, 246, 0.5);
+        }
+        
+        .feature-icon i {
+            font-size: 2rem;
+            color: #3b82f6;
+        }
+        
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #f9fafb;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-description {
+            color: #d1d5db;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+        
+        @media (max-width: 768px) {
+            .hub-title {
+                font-size: 2rem;
+            }
+            
+            .error-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="error-401">
+    <div class="cyber-grid"></div>
+    <div class="cyber-circle"></div>
+    <div class="binary-rain" id="binaryRain"></div>
+    <div class="scan-line"></div>
+
+    <div class="hub-container">
+        <div class="hub-header">
+            <h1 class="hub-title">Hub de Erros HTTP</h1>
+            <p class="hub-subtitle">
+                Explore nossa coleção de páginas de erro personalizadas. 
+                Cada página apresenta designs únicos com animações tecnológicas 
+                e informações detalhadas sobre cada código de status HTTP.
+            </p>
+        </div>
+
+        <div class="error-grid">
+            <!-- 400 Bad Request -->
+            <a href="400.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #ef4444; --card-color-2: #dc2626;">
+                    <div class="error-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="error-code">400</div>
+                    <h3 class="error-name">Bad Request</h3>
+                    <p class="error-description">
+                        Requisição inválida ou malformada. O servidor não pode processar 
+                        a solicitação devido a um erro do cliente.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>89ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 401 Unauthorized -->
+            <a href="401.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #3b82f6; --card-color-2: #1d4ed8;">
+                    <div class="error-icon">
+                        <i class="fas fa-user-lock"></i>
+                    </div>
+                    <div class="error-code">401</div>
+                    <h3 class="error-name">Unauthorized</h3>
+                    <p class="error-description">
+                        Acesso não autorizado. Autenticação necessária para acessar 
+                        o recurso solicitado.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>142ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 403 Forbidden -->
+            <a href="403.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #8b5cf6; --card-color-2: #7c3aed;">
+                    <div class="error-icon">
+                        <i class="fas fa-ban"></i>
+                    </div>
+                    <div class="error-code">403</div>
+                    <h3 class="error-name">Forbidden</h3>
+                    <p class="error-description">
+                        Acesso proibido. O cliente não tem permissão para acessar 
+                        o recurso solicitado.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>112ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 404 Not Found -->
+            <a href="404.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #06b6d4; --card-color-2: #0891b2;">
+                    <div class="error-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <div class="error-code">404</div>
+                    <h3 class="error-name">Not Found</h3>
+                    <p class="error-description">
+                        Recurso não encontrado. O servidor não pode encontrar 
+                        o recurso solicitado.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>76ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 405 Method Not Allowed -->
+            <a href="405.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #10b981; --card-color-2: #059669;">
+                    <div class="error-icon">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <div class="error-code">405</div>
+                    <h3 class="error-name">Method Not Allowed</h3>
+                    <p class="error-description">
+                        Método não permitido. O método de requisição não é 
+                        suportado para o recurso solicitado.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>94ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 500 Internal Server Error -->
+            <a href="500.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #f59e0b; --card-color-2: #d97706;">
+                    <div class="error-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="error-code">500</div>
+                    <h3 class="error-name">Internal Server Error</h3>
+                    <p class="error-description">
+                        Erro interno do servidor. O servidor encontrou uma 
+                        situação inesperada.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>203ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 502 Bad Gateway -->
+            <a href="502.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #f97316; --card-color-2: #ea580c;">
+                    <div class="error-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <div class="error-code">502</div>
+                    <h3 class="error-name">Bad Gateway</h3>
+                    <p class="error-description">
+                        Gateway inválido. O servidor recebeu uma resposta 
+                        inválida de um servidor upstream.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>156ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- 504 Gateway Timeout -->
+            <a href="504.html" class="error-card-link">
+                <div class="error-preview-card" style="--card-color-1: #6b7280; --card-color-2: #4b5563;">
+                    <div class="error-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="error-code">504</div>
+                    <h3 class="error-name">Gateway Timeout</h3>
+                    <p class="error-description">
+                        Tempo limite do gateway. O servidor não recebeu uma 
+                        resposta a tempo de um servidor upstream.
+                    </p>
+                    <div class="error-stats">
+                        <div class="stat">
+                            <i class="fas fa-clock"></i>
+                            <span>298ms resposta</span>
+                        </div>
+                        <span class="view-button">
+                            Ver Página <i class="fas fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="feature-section">
+            <h2 style="text-align: center; font-size: 2rem; font-weight: bold; margin-bottom: 1rem; background: linear-gradient(135deg, #3b82f6, #06b6d4); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                Características do Sistema
+            </h2>
+            <p style="text-align: center; color: #d1d5db; max-width: 600px; margin: 0 auto;">
+                Todas as páginas de erro compartilham as mesmas características avançadas 
+                de design e tecnologia.
+            </p>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="feature-title">Design Consistente</h3>
+                    <p class="feature-description">
+                        Interface unificada com tema tecnológico e paleta de cores 
+                        específica para cada código de erro.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Totalmente Responsivo</h3>
+                    <p class="feature-description">
+                        Adapta-se perfeitamente a qualquer dispositivo, desde 
+                        smartphones até desktops de alta resolução.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="feature-title">Animações Tecnológicas</h3>
+                    <p class="feature-description">
+                        Efeitos visuais modernos incluindo chuva de código binário, 
+                        scanner e pulsos holográficos.
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Informações Detalhadas</h3>
+                    <p class="feature-description">
+                        Cada página fornece explicações claras sobre o erro e 
+                        sugestões para solução do problema.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Efeitos específicos para a página index
+        document.addEventListener('DOMContentLoaded', function() {
+            // Adicionar efeito de digitação ao título
+            const title = document.querySelector('.hub-title');
+            const originalText = title.textContent;
+            title.textContent = '';
+            
+            let i = 0;
+            const typeWriter = () => {
+                if (i < originalText.length) {
+                    title.textContent += originalText.charAt(i);
+                    i++;
+                    setTimeout(typeWriter, 100);
+                }
+            };
+            
+            setTimeout(typeWriter, 500);
+            
+            // Efeito de hover avançado nos cards
+            const cards = document.querySelectorAll('.error-preview-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const colors = [
+                        this.style.getPropertyValue('--card-color-1'),
+                        this.style.getPropertyValue('--card-color-2')
+                    ];
+                    
+                    // Criar efeito de brilho
+                    this.style.boxShadow = `
+                        0 20px 40px -10px rgba(0, 0, 0, 0.5),
+                        0 0 20px ${colors[0]}40
+                    `;
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.boxShadow = '';
+                });
+            });
+            
+            // Contador de visitas simulado para cada card
+            const stats = document.querySelectorAll('.stat');
+            stats.forEach(stat => {
+                if (stat.textContent.includes('resposta')) {
+                    const baseTime = parseInt(stat.textContent);
+                    const randomTime = baseTime + Math.floor(Math.random() * 50) - 25;
+                    stat.querySelector('span').textContent = `${randomTime}ms resposta`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
